@@ -189,6 +189,13 @@
   #idForm input:focus{ outline:none; border-color:var(--accent); }
   #idForm .pill{ align-self:center; margin-top:4px; }
   .id-mark{ display:block; width:70px; height:auto; margin:0 auto 4px; }
+  .rp-msg{ text-align:left; display:flex; flex-direction:column; gap:6px; margin:0 0 14px; }
+  .rp-msg label{ font-weight:700; font-size:13.5px; color:#222; }
+  .rp-msg .opt{ font-weight:400; color:#777; }
+  .rp-msg textarea{ font:inherit; font-size:16px; padding:10px 12px; border:1.5px solid #CFCFCF; border-radius:10px; resize:none; }
+  .rp-msg textarea:focus{ outline:none; border-color:var(--accent); }
+  .rp-msg .pill{ align-self:flex-end; padding:8px 14px; font-size:14px; }
+  #rpMsgDone{ margin:-4px 0 12px; font-weight:700; color:#22A862; }
   .rp-actions{ display:flex; flex-direction:column; align-items:center; gap:8px; }
   .home-links{ display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:-8px auto 22px; }
   .player-line{ text-align:center; font-size:13px; color:var(--num); margin:28px auto 0; }
@@ -360,6 +367,12 @@
     <div class="rp-trophy" aria-hidden="true">🏆</div>
     <h2 id="resultsTitle">Stage complete!</h2>
     <p id="resultsSummary"></p>
+    <div class="rp-msg" id="rpMsgBox">
+      <label for="rpMsg">Message for Henda <span class="opt">(optional)</span></label>
+      <textarea id="rpMsg" rows="2" maxlength="300" placeholder="How did it go?"></textarea>
+      <button class="pill dark" id="rpMsgSend" type="button">Send message</button>
+    </div>
+    <p class="rp-note" id="rpMsgDone" hidden>✓ Message sent to Henda</p>
     <div class="rp-actions">
       <button class="pill primary big" id="rpDoneBtn" type="button">Continue</button>
       <button class="rp-later" id="rpBoardBtn" type="button">See the leaderboard</button>
@@ -1068,8 +1081,27 @@
     var r = stageResult(section, st);
     document.getElementById('resultsSummary').innerHTML = 'You finished <b>' + r.drum + '</b><br><span style="white-space:nowrap"><b>Stage ' + st + '</b> with <b>★ ' + r.stars + ' / ' + r.max + '</b> stars.</span><br>Your result has been saved.';
     queueResult(section, st);
+    resultsStage = { section: section, stage: st };
+    document.getElementById('rpMsg').value = '';
+    document.getElementById('rpMsgBox').hidden = false; document.getElementById('rpMsgDone').hidden = true;
+    document.getElementById('rpMsgSend').disabled = false; document.getElementById('rpMsgSend').textContent = 'Send message';
     document.getElementById('resultsOverlay').hidden = false;
   }
+  var resultsStage = null;
+  document.getElementById('rpMsgSend').addEventListener('click', function(){
+    var btn = this, text = document.getElementById('rpMsg').value.trim(), who = getStudent();
+    if(!text || !who || !resultsStage) return;
+    if(!GAME_API){ return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    var body = JSON.stringify(Object.assign({ name: who.name, email: who.email, kind: 'message', message: text }, stageResult(resultsStage.section, resultsStage.stage)));
+    fetch(GAME_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.ok){ document.getElementById('rpMsgBox').hidden = true; document.getElementById('rpMsgDone').hidden = false; }
+        else throw 0;
+      })
+      .catch(function(){ btn.disabled = false; btn.textContent = 'Try again'; });
+  });
   function closeResults(){ document.getElementById('resultsOverlay').hidden = true; renderStage(); }
   document.getElementById('rpDoneBtn').addEventListener('click', closeResults);
   document.getElementById('rpBoardBtn').addEventListener('click', function(){ closeResults(); openBoard(); });
