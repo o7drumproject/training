@@ -895,6 +895,9 @@
       layers: [ { drum: 'Bass drum', color: 'bass', pattern: patternFromSteps([14, 16, 30, 32, 46, 48, 56, 60, 64, 78, 80, 83, 86, 88, 112, 118, 124], 128) },
                 { drum: 'Tom', color: 'tom', pattern: patternFromSteps([0, 2, 3, 6, 8, 10, 11, 12, 14, 16, 18, 19, 22, 24, 26, 27, 28, 30, 32, 34, 35, 38, 40, 42, 43, 44, 46, 48, 54, 55, 58, 59, 62, 63, 64, 66, 67, 70, 72, 74, 75, 76, 78, 80, 83, 86, 88, 90, 91, 92, 94, 96, 98, 99, 102, 104, 106, 107, 108, 110, 112, 118, 124], 128) } ],
       source: 'class' },
+    { id: 'class-snare-practice-3', name: 'Practice rhythm 3', drum: 'Snare drum', bpm: STANDARD_BPM,
+      // same one-bar rhythm as the game's Snare Stage 3 Level 3, played twice
+      pattern: patternFromHits({ 0:'R', 1:'L', 3:'R', 4:'L', 6:'R', 7:'L', 9:'R', 10:'L', 12:'R', 14:'L',  16:'R', 17:'L', 19:'R', 20:'L', 22:'R', 23:'L', 25:'R', 26:'L', 28:'R', 30:'L' }), source: 'class' },
     { id: 'class-pombalense-parta-tom', name: 'Pombalense - Part A', drum: 'Tom', bpm: 125,
       // from the score (8 bars): Tom in black with hands; Bass and Snare shown faded
       pattern: patternFromHits({ 10:'R', 11:'L', 12:'R', 14:'L', 26:'R', 27:'L', 28:'R', 42:'R', 43:'L', 44:'R', 46:'L', 60:'R', 74:'R', 75:'L', 76:'R', 78:'L', 90:'R', 91:'L', 92:'R', 104:'R', 105:'L', 106:'R', 107:'L', 108:'R', 116:'R', 118:'L', 120:'R' }, 128),
@@ -2097,6 +2100,7 @@ var TOM_B64 = "UklGRg5yAgBXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YfRtAgA1/Tb9K
     'class-pombalense-parta-base-snare': 3,
     'class-pombalense-partb-snare': 3,
     'class-pombalense-bridge-snare': 3,
+    'class-snare-practice-3': 3,
     // Tom
     'class-taratah-tom': 1,
     'class-tara-tah-2bar-tom': 1,
