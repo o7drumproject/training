@@ -1040,6 +1040,11 @@
       .then(function(r){ return r.json(); })
       .then(function(res){
         flushing = false;
+        if(res && res.ok && res.improved && resultsStage){
+          var cur = stageResult(resultsStage.section, resultsStage.stage), el = document.getElementById('resultsSaved');
+          if(el && cur.drum === item.drum && cur.stage === item.stage && !document.getElementById('resultsOverlay').hidden)
+            el.innerHTML = '<b>You improved your score!</b> (was ★ ' + res.previous + ')';
+        }
         if(res && (res.ok || res.error === 'bad data')){   // saved (or never savable): drop it and send the next
           writeQueue(readQueue().filter(function(x){ return !(x.drum === item.drum && x.stage === item.stage); }));
           flushQueue();
@@ -1079,7 +1084,7 @@
 
   function openResults(section, st){
     var r = stageResult(section, st);
-    document.getElementById('resultsSummary').innerHTML = 'You finished <b>' + r.drum + '</b><br><span style="white-space:nowrap"><b>Stage ' + st + '</b> with <b>★ ' + r.stars + ' / ' + r.max + '</b> stars.</span><br>Your result has been saved.';
+    document.getElementById('resultsSummary').innerHTML = 'You finished <b>' + r.drum + '</b><br><span style="white-space:nowrap"><b>Stage ' + st + '</b> with <b>★ ' + r.stars + ' / ' + r.max + '</b> stars.</span><br><span id="resultsSaved">Your result has been saved.</span>';
     queueResult(section, st);
     resultsStage = { section: section, stage: st };
     document.getElementById('rpMsg').value = '';
