@@ -817,6 +817,9 @@
       }, 128), source: 'class' },
     { id: 'class-2bar-bassdrum', name: '2Bar', drum: 'Bass drum', bpm: 100,
       pattern: patternFromSteps([0,8,16,20,24]), source: 'class' },
+    { id: 'class-snare-practice-1', name: 'Practice rhythm 1', drum: 'Snare drum', bpm: STANDARD_BPM,
+      // same one-bar rhythm as the game's Snare Stage 3 Level 1, played twice
+      pattern: patternFromHits({ 0:'R', 1:'L', 3:'L', 4:'R', 8:'R', 9:'L', 11:'L', 12:'R',  16:'R', 17:'L', 19:'L', 20:'R', 24:'R', 25:'L', 27:'L', 28:'R' }), source: 'class' },
     { id: 'class-roll-exercice-0-snare', name: 'Roll exercice 1', drum: 'Snare drum', bpm: STANDARD_BPM,
       // beat (R) and off beat (L)
       pattern: patternFromHits({ 0:'R', 2:'L', 4:'R', 6:'L', 8:'R', 10:'L', 12:'R', 14:'L', 16:'R', 18:'L', 20:'R', 22:'L', 24:'R', 26:'L', 28:'R', 30:'L' }), source: 'class' },
@@ -2086,6 +2089,7 @@ var TOM_B64 = "UklGRg5yAgBXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YfRtAgA1/Tb9K
     'class-incrivel-intro-snare': 2,
     'class-incrivel-parta-snare': 2,
     'class-incrivel-partb-snare': 2,
+    'class-snare-practice-1': 2,
     'class-pombalense-parta-base-snare': 3,
     'class-pombalense-partb-snare': 3,
     'class-pombalense-bridge-snare': 3,
