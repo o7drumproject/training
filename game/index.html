@@ -991,9 +991,11 @@
     });
     document.getElementById('checkBtn').disabled = true; document.getElementById('hintBtn').hidden = true;
     var stageWasComplete = stageComplete(cur.section, cur.stage);
-    var first = !isDone(cur), attempts = tries + 1, earned = starsFor(attempts), best = Math.max(getStars(cur), earned);
+    var first = !isDone(cur), attempts = tries + 1, earned = starsFor(attempts), prevBest = first ? 0 : getStars(cur), best = Math.max(prevBest, earned);
     progress.done[cur.id] = { at: Date.now(), tries: attempts, stars: best }; save();
     justCompletedStage = !stageWasComplete && stageComplete(cur.section, cur.stage);
+    // replay that beats a finished stage's best: resend the stage so the leaderboard updates
+    if(stageWasComplete && best > prevBest) queueResult(cur.section, cur.stage);
     setFeedback('good', '<strong>Correct!</strong> ' + (cur.mode === 'listen' ? 'You heard it right.' : 'That’s ' + cur.name + '.'));
     play(cur.pattern, cur.drum, cur.bpm, gridEl, null, null, cur.reference, cur.referenceDrum, cur.winLoops);
     setTimeout(function(){
