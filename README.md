@@ -6,3 +6,5 @@
 
 Each folder is a self-contained `index.html`. Published with GitHub Pages from `main` / root:
 https://o7drumproject.github.io/training/
+
+Last update: leaderboard fix (Dec 2026).
