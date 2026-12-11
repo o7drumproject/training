@@ -7,4 +7,4 @@
 Each folder is a self-contained `index.html`. Published with GitHub Pages from `main` / root:
 https://o7drumproject.github.io/training/
 
-Last update: seasons and Hall of Fame (Dec 2026).
+Last update: leaderboard order by first to max (Dec 2026).
