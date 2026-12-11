@@ -207,6 +207,22 @@
   .lb-rank{ font-weight:900; color:#777; text-align:center; }
   .lb-score{ font-weight:900; color:#B8860B; white-space:nowrap; }
   .lb-msg{ font-size:14px; color:#555; margin:10px 0 16px; }
+  /* ---------- Seasons + Hall of Fame ---------- */
+  .home-buttons{ margin-top:-10px; flex-wrap:nowrap; }
+  .season-tabs{ display:flex; width:100%; box-sizing:border-box; gap:6px; background:#EDEDED; border-radius:999px; padding:4px; margin:0 auto 14px; max-width:320px; }
+  .season-tab{ flex:1; white-space:nowrap; border:none; background:transparent; border-radius:999px; padding:9px 10px; font:inherit; font-weight:900; font-size:14px; cursor:pointer; color:#555; -webkit-text-fill-color:#555; }
+  .season-tab.on{ background:var(--cell-dark); color:#fff; -webkit-text-fill-color:#fff; }
+  .season-note{ text-align:center; font-size:13px; color:#666; margin:-4px 0 16px; }
+  .hof-season{ font-weight:900; font-size:15px; margin:6px 0 8px; text-align:left; }
+  .hof-list li{ grid-template-columns:34px 1fr auto; }
+  .hof-medal{ font-size:22px; text-align:center; }
+  .hof-when{ font-size:12px; color:#777; white-space:nowrap; }
+  .hof-list li.hof-win{ background:#FFF6DA; font-weight:900; }
+  .hof-list li.hof-first{ background:linear-gradient(135deg,#FFE58A,#F5C542); border:2px solid #D9A400; font-size:18px; padding:14px 12px; box-shadow:0 4px 12px rgba(185,134,11,.25); }
+  .hof-list li.hof-first .hof-medal{ font-size:30px; }
+  .hof-list li.hof-first .hof-when{ color:#5a4300; }
+  .hof-tag{ display:block; font-size:11px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:#8a6500; }
+  .hof-rest{ font-weight:900; color:#777; text-align:center; }
 
   /* ---------- Stars ---------- */
   .stars{ display:inline-flex; gap:1px; font-size:17px; line-height:1; letter-spacing:0; -webkit-text-fill-color:initial; }
@@ -268,8 +284,14 @@
   <p class="sub">Write each rhythm on the grid.<br>Get it right to unlock the next level and earn its badge.</p>
   <div class="home-links">
     <button class="help-link" type="button" data-open-help style="margin:0">How the grid works</button>
-    <button class="pill dark" id="leaderBtn" type="button">🏆 Leaderboard</button>
   </div>
+  <div class="home-links home-buttons">
+    <button class="pill dark" id="leaderBtn" type="button">🏆 Leaderboard</button>
+    <button class="pill dark" id="hofBtn" type="button">🏅 Hall of Fame</button>
+  </div>
+
+  <div class="season-tabs" id="seasonTabs" role="tablist" aria-label="Seasons"></div>
+  <p class="season-note" id="seasonNote"></p>
 
   <div class="tabs" id="sectionTabs"></div>
 
@@ -392,6 +414,17 @@
       <p class="rp-error" id="idError" hidden></p>
       <button class="pill primary big" type="submit">Start playing</button>
     </form>
+  </div>
+</div>
+
+<div class="overlay" id="hofOverlay" hidden>
+  <div class="results-pop" role="dialog" aria-modal="true" aria-labelledby="hofTitle">
+    <button class="help-close" id="hofClose" type="button" aria-label="Close">✕</button>
+    <div class="rp-trophy" aria-hidden="true">🏅</div>
+    <h2 id="hofTitle">Hall of Fame</h2>
+    <p class="rp-note">The first players to reach the maximum score in each season</p>
+    <div id="hofList"></div>
+    <button class="pill primary big" id="hofOk" type="button">Close</button>
   </div>
 </div>
 
@@ -783,7 +816,30 @@
   /* ---------------- Screens ---------------- */
   function show(id){ document.body.setAttribute('data-screen', id); document.body.setAttribute('data-section', currentSection); document.querySelectorAll('.page').forEach(function(p){ p.classList.toggle('active', p.id === id); }); window.scrollTo(0,0); }
 
+  // Seasons: each season groups three stages per drum. Season 2 (Stages 4–6) is coming soon.
+  var SEASONS = [ { n:1, from:1, to:3 }, { n:2, from:4, to:6 } ];
+  var currentSeason = 1;
+  try{ currentSeason = +localStorage.getItem('o7-rhythm-game-season') || 1; }catch(e){}
+  if(!SEASONS.some(function(x){ return x.n === currentSeason; })) currentSeason = 1;
+  // Hall of Fame: first to the maximum score, in order (names shortened as on the leaderboard)
+  var HALL_OF_FAME = [
+    { season:1, max:189, winners:3, players:[ { name:'Helen S.', when:'10 Dec 2026' }, { name:'Amanda A.', when:'10 Dec 2026' }, { name:'Helen D.', when:'10 Dec 2026' }, { name:'Iena J.', when:'10 Dec 2026' }, { name:'Diana G.', when:'11 Dec 2026' } ] }
+  ];
+  function renderSeasonTabs(){
+    var box = document.getElementById('seasonTabs'); box.innerHTML = '';
+    SEASONS.forEach(function(se){
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.className = 'season-tab' + (se.n === currentSeason ? ' on' : '');
+      b.setAttribute('aria-selected', se.n === currentSeason);
+      b.textContent = 'Season ' + se.n;
+      b.addEventListener('click', function(){ currentSeason = se.n; try{ localStorage.setItem('o7-rhythm-game-season', se.n); }catch(e){} renderHome(); });
+      box.appendChild(b);
+    });
+    var se = SEASONS.filter(function(x){ return x.n === currentSeason; })[0];
+    document.getElementById('seasonNote').textContent = 'Stages ' + se.from + '–' + se.to + (se.n > 1 && !levelsOf(currentSection).some(function(lv){ return lv.stage >= se.from; }) ? ' · coming soon' : '');
+  }
   function renderHome(){
+    renderSeasonTabs();
     var tabs = document.getElementById('sectionTabs'); tabs.innerHTML = '';
     SECTIONS.forEach(function(sec){
       var vs = visibleStages(sec.key), topStage = vs[vs.length-1], doneCount = stageLevels(sec.key, topStage).filter(isDone).length;
@@ -798,8 +854,8 @@
     var sl = document.getElementById('stageList'); sl.innerHTML = '';
     var sec = SECTIONS.filter(function(x){ return x.key === currentSection; })[0];
     // All stages that have levels are shown; a stage is locked until the one before it is complete.
-    var maxStage = 0; levelsOf(currentSection).forEach(function(lv){ if(lv.stage > maxStage) maxStage = lv.stage; });
-    for(var st = 1; st <= maxStage + 1; st++){
+    var season = SEASONS.filter(function(x){ return x.n === currentSeason; })[0];
+    for(var st = season.from; st <= season.to; st++){
       (function(st){
         var levels = stageLevels(currentSection, st), done = levels.filter(isDone).length, complete = stageComplete(currentSection, st);
         var unlocked = st === 1 || stageComplete(currentSection, st - 1);
@@ -1190,6 +1246,24 @@
   document.getElementById('leaderBtn').addEventListener('click', openBoard);
   document.getElementById('boardClose').addEventListener('click', closeBoard);
   document.getElementById('boardOk').addEventListener('click', closeBoard);
+  function openHof(){
+    var box = document.getElementById('hofList'), medals = ['🥇','🥈','🥉'], html = '';
+    HALL_OF_FAME.forEach(function(h){
+      html += '<div class="hof-season">Season ' + h.season + ' · ★ ' + h.max + '</div><ol class="lb-list hof-list">';
+      h.players.forEach(function(p, i){
+        var win = i < (h.winners || 3), cls = i === 0 ? 'hof-win hof-first' : win ? 'hof-win' : '';
+        var tag = i === 0 ? '<span class="hof-tag">Season ' + h.season + ' champion</span>' : win ? '<span class="hof-tag">Winner</span>' : '';
+        html += '<li class="' + cls + '"><span class="' + (win ? 'hof-medal' : 'hof-rest') + '" aria-label="Place ' + (i + 1) + '">' + (win ? medals[i] : (i + 1)) + '</span><span>' + tag + esc(p.name) + '</span><span class="hof-when">' + esc(p.when) + '</span></li>';
+      });
+      html += '</ol>';
+    });
+    box.innerHTML = html;
+    document.getElementById('hofOverlay').hidden = false;
+  }
+  function closeHof(){ document.getElementById('hofOverlay').hidden = true; }
+  document.getElementById('hofBtn').addEventListener('click', openHof);
+  document.getElementById('hofClose').addEventListener('click', closeHof);
+  document.getElementById('hofOk').addEventListener('click', closeHof);
 
   // ---- Progress saved online (Notion), so it survives new phones and cleared browsers ----
   var SYNC_DIRTY_KEY = 'o7-rhythm-game-sync-dirty', SYNC_REPLACE_KEY = 'o7-rhythm-game-sync-replace', syncTimer = null, syncing = false;
