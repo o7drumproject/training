@@ -823,7 +823,7 @@
   if(!SEASONS.some(function(x){ return x.n === currentSeason; })) currentSeason = 1;
   // Hall of Fame: first to the maximum score, in order (names shortened as on the leaderboard)
   var HALL_OF_FAME = [
-    { season:1, max:189, winners:3, players:[ { name:'Helen S.', when:'10 Dec 2026' }, { name:'Amanda A.', when:'10 Dec 2026' }, { name:'Helen D.', when:'10 Dec 2026' }, { name:'Iena J.', when:'10 Dec 2026' }, { name:'Diana G.', when:'11 Dec 2026' } ] }
+    { season:1, max:189, winners:3, players:[ { id:'70zb3e', name:'Helen S.', when:'10 Dec 2026' }, { id:'1vjx0ac', name:'Amanda A.', when:'10 Dec 2026' }, { id:'1wppw5n', name:'Helen D.', when:'10 Dec 2026' }, { id:'1gg9shk', name:'Iena J.', when:'10 Dec 2026' }, { id:'10hmd3c', name:'Diana G.', when:'11 Dec 2026' } ] }
   ];
   function renderSeasonTabs(){
     var box = document.getElementById('seasonTabs'); box.innerHTML = '';
@@ -1232,6 +1232,12 @@
       .then(function(r){ return r.json(); })
       .then(function(res){
         var ps = (res && res.players) || [];
+        // Same score: whoever reached the maximum first (Hall of Fame order) ranks higher
+        var firstAt = {}; HALL_OF_FAME.forEach(function(h){ h.players.forEach(function(p, i){ if(p.id && !(p.id in firstAt)) firstAt[p.id] = h.season * 100 + i; }); });
+        ps = ps.map(function(p, i){ return { p:p, i:i }; }).sort(function(a, b){
+          var fa = a.p.id in firstAt ? firstAt[a.p.id] : 1e9, fb = b.p.id in firstAt ? firstAt[b.p.id] : 1e9;
+          return (b.p.score - a.p.score) || (fa - fb) || (a.i - b.i);
+        }).map(function(x){ return x.p; });
         if(!ps.length){ msg.textContent = 'No scores yet. Finish a stage to be the first!'; return; }
         msg.hidden = true;
         ps.forEach(function(p, i){
